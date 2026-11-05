@@ -12,3 +12,5 @@ class Sheriff:
     def draw(self,screen):
         self.rect.center = (self.x,self.y)
         screen.blit(self.image,self.rect)
+        
+        snsd.,sdsmd
