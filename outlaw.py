@@ -5,8 +5,7 @@ class Outlaw:
     def __init__(self, x,y):
         self.x = x
         self.y = y
-        self.image = pygame.Surface((80,80),pygame.SRCALPHA)
-        self.sprite = pygame.image.load("outlaw_right.png")
+        self.image = pygame.image.load("images/outlaw_right.png")
         self.rect = self.image.get_rect()
         
     def draw(self,screen):
