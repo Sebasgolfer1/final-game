@@ -65,14 +65,18 @@ while running:
                 sheriff.y+= 10
             if e.key==pygame.K_RIGHT:
                 sheriff.x+= 10
+                sheriff.image = sheriff.right_image
             if e.key==pygame.K_LEFT:
                 sheriff.x-= 10
+                sheriff.image = sheriff.left_image
             if e.key==pygame.K_UP:
                 sheriff.y-= 10
             if e.key==pygame.K_a:
                 outlaw.x-=10
+                outlaw.image = outlaw.left_image
             if e.key==pygame.K_d:
                 outlaw.x+=10
+                outlaw.image = outlaw.right_image
             if e.key==pygame.K_w:
                 outlaw.y-=10
             if e.key==pygame.K_s:
