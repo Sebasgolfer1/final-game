@@ -37,7 +37,7 @@ end_small_rect.center = (w/2,h/2+50)
 sheriff = Sheriff(500,550)
 outlaw = Outlaw(150,550)
 barrel = Barrel(300,550)
-barrel.rect.cetner = (barrel.x,barrel.y)
+barrel.rect.center = (barrel.x,barrel.y)
 #-=-=--==--=-=-==-
 #jumping
 def update(p, old_x):
@@ -52,6 +52,20 @@ def update(p, old_x):
         p.y=550
         p.vy=0
         p.on_ground = True
+        
+    #barrel
+    p.rect.center = (p.x,p.y)
+    player_box= p.rect.inflate(-30,0)
+    barrel_box = barrel.rect.inflate(-20,0)
+    if player_box.colliderect(barrel_box):
+        if p.vy>=0 and p.y < barrel.y -20:
+            #stand on top of the barrel
+            p.y = barrel.rect.top-27
+            p.vy = 0
+            p.on_ground = True
+        else:
+            #hits the side of the barrel
+            p.x = old_x
 
 #=-=-=-=-=-=-==-=-
 #intro loop
@@ -72,10 +86,15 @@ while running:
 
 running = True
 while running:
+    #remember where they were before they move
+    sheriff_old_x = sheriff.x
+    outlaw_old_x = outlaw.x
+    
     events = pygame.event.get()
     for e in events:
         if e.type ==pygame.QUIT:
             running = False
+#sheriff movements
         elif e.type==pygame.KEYDOWN:
             if e.key==pygame.K_DOWN and sheriff.image== sheriff.left_image:
                 sheriff.image = sheriff.crouch_left_image
@@ -90,15 +109,17 @@ while running:
                 sheriff.x-= 10
                 sheriff.image = sheriff.left_image
                 
-            if e.key==pygame.K_UP and sheriff.image==sheriff.crouch_right_image:
-                sheriff.image = sheriff.right_image
-                #sheriff.y-= 10
-            if e.key==pygame.K_UP and sheriff.image==sheriff.crouch_left_image:
-                sheriff.image = sheriff.left_image
-                #sheriff.y-= 10
-          #  if outlaw.image == outlaw.crouch_left_image and e.key==pygame.K_w and e.key==pygame.K_a:
-               # outlaw.image = outlaw.left_image
-                #outlaw.x-=10
+            #stand up if crouching, otherwise jump   
+            if e.key==pygame.K_UP:
+                if sheriff.image==sheriff.crouch_right_image:  
+                    sheriff.image = sheriff.right_image
+                elif sheriff.image==sheriff.crouch_left_image:
+                    sheriff.image = sheriff.left_image
+                elif sheriff.on_ground == True:
+                    sheriff.vy = -15
+            
+        
+##outlaw movements
             if e.key==pygame.K_a:
                 outlaw.x-=10
                 outlaw.image = outlaw.left_image
@@ -113,24 +134,24 @@ while running:
                 
             if e.key==pygame.K_s and outlaw.image == outlaw.left_image:
                 outlaw.image = outlaw.crouch_left_image
-            ##resets to facing up and facing the right way 
-            if outlaw.image == outlaw.crouch_right_image and e.key==pygame.K_w:
-                outlaw.image = outlaw.right_image
+
+            #w key- stand up if coruching, otherwise jump
+            if e.key==pygame.K_w:
+                if outlaw.image == outlaw.crouch_right_image:
+                    outlaw.image = outlaw.right_image
+                elif outlaw.image == outlaw.crouch_left_image:
+                    outlaw.image = outlaw.left_image
+                elif outlaw.on_ground == True:
+                    outlaw.vy = -15
                 
-                
-            if outlaw.image == outlaw.crouch_left_image and e.key==pygame.K_w:
-                outlaw.image = outlaw.left_image
-            
+    update(sheriff, sheriff_old_x)
+    update(outlaw, outlaw_old_x)
 
     screen.blit(bg,(0,0))
     sheriff.draw(screen)
     barrel.draw(screen)
     outlaw.draw(screen)
-    
-    if sheriff.rect.colliderect(barrel.rect) == True:
-        sheriff = 0
-    if outlaw.rect.colliderect(barrel.rect) == True:
-        outlaw= 0 
+
     pygame.display.flip()
     clock.tick(60)
 
