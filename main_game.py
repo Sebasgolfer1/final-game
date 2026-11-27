@@ -2,6 +2,7 @@ import pygame
 from Sherifff import *
 from outlaw import *
 from barrel import *
+from bullet import *
 pygame.init()
 screen = pygame.display.set_mode((640,640))
 pygame.display.set_caption("Wild West")
@@ -38,6 +39,8 @@ sheriff = Sheriff(500,550)
 outlaw = Outlaw(150,550)
 barrel = Barrel(300,550)
 barrel.rect.center = (barrel.x,barrel.y)
+
+bullets = []
 #-=-=--==--=-=-==-
 #jumping
 def update(p, old_x):
@@ -117,6 +120,20 @@ while running:
                     sheriff.image = sheriff.left_image
                 elif sheriff.on_ground == True:
                     sheriff.vy = -15
+            #fire bullets
+            if e.key == pygame.K_l:
+                #which way is he facing
+                if sheriff.image ==sheriff.crouch_right_image or sheriff.image == sheriff.right_image:
+                    direction = 10
+                else:
+                    direction = -10
+                #if crouching, shoot lower
+                if sheriff.image==sheriff.crouch_right_image or sheriff.image==sheriff.crouch_left_image:
+                    gun_y = sheriff.y + 4
+                else:
+                    gun_y = sheriff.y - 8
+                
+                bullets.append(Bullet(sheriff.x +4*direction, gun_y, direction))#starts the bullet at the gun
             
         
 ##outlaw movements
@@ -143,17 +160,47 @@ while running:
                     outlaw.image = outlaw.left_image
                 elif outlaw.on_ground == True:
                     outlaw.vy = -15
+                    
+            #fire bullets
+            if e.key == pygame.K_f:
+                #which way is he facing
+                if outlaw.image == outlaw.crouch_right_image or outlaw.image == outlaw.right_image:
+                    direction = 10
+                else:
+                    direction = -10
+                #if crouching, shoot lower
+                if outlaw.image==outlaw.crouch_right_image or outlaw.image==outlaw.crouch_left_image:
+                    gun_y = outlaw.y + 4
+                else:
+                    gun_y = outlaw.y - 8
+                bullets.append(Bullet(outlaw.x +4*direction, gun_y, direction))#starts the bullet at the gun
+                
+                
                 
     update(sheriff, sheriff_old_x)
     update(outlaw, outlaw_old_x)
+    
+    for b in bullets.copy():
+        b.x += b.direction
+        b.rect.center = (b.x, b.y)
+        #remove if it goes off the screen
+        if b.x<-40 or b.x>680:
+            bullets.remove(b)
+        #remove if it hits the barrel
+        elif b.rect.colliderect(barrel.rect):
+            bullets.remove(b)
 
     screen.blit(bg,(0,0))
     sheriff.draw(screen)
     barrel.draw(screen)
     outlaw.draw(screen)
+    for b in bullets:
+        b.draw(screen)
 
     pygame.display.flip()
     clock.tick(60)
+
+
 
 running = True
 while running:
