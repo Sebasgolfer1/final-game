@@ -1,4 +1,5 @@
 import pygame
+import time
 from Sherifff import *
 from outlaw import *
 from barrel import *
@@ -189,6 +190,22 @@ while running:
         #remove if it hits the barrel
         elif b.rect.colliderect(barrel.rect):
             bullets.remove(b)
+        #if it hits the sheriff remove hp
+        elif b.rect.colliderect(sheriff.rect):
+            bullets.remove(b)
+            if sheriff.hp>0:
+                sheriff.hp-=1
+        #if it hits the outlaw remove hp
+        elif b.rect.colliderect(outlaw.rect):
+            bullets.remove(b)
+            if outlaw.hp>0:
+                outlaw.hp-=1
+    #dead images
+    if sheriff.hp == 0:
+        sheriff.image = sheriff.dead_image
+    if outlaw.hp == 0:
+        outlaw.image = outlaw.dead_image
+    
 
     screen.blit(bg,(0,0))
     sheriff.draw(screen)
@@ -196,8 +213,15 @@ while running:
     outlaw.draw(screen)
     for b in bullets:
         b.draw(screen)
+    screen.blit(sheriff.hp_images[sheriff.hp],(10,10))
+    screen.blit(outlaw.hp_images[outlaw.hp],(490,10))
+    
 
     pygame.display.flip()
+    if sheriff.hp ==0 or outlaw.hp ==0:
+        time.sleep(1)
+        running = False
+    
     clock.tick(60)
 
 
