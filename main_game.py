@@ -14,7 +14,11 @@ w = ts*8
 h = ts*8
 size = (w,h)
 
+pygame.mixer.init()
+gunshot = pygame.mixer.Sound("images/gun.mp3")
 bg = pygame.image.load("images/backgroundd.png")
+pygame.mixer.music.load("images/music.mp3")
+pygame.mixer.music.set_volume(0.5)
 
 
 font = pygame.font.Font("images/Ghost Of The Wild West.ttf", size = 90)
@@ -75,6 +79,7 @@ def update(p, old_x):
 #intro loop
 
 running = True
+pygame.mixer.music.play(-1)
 while running:
     events = pygame.event.get()
     for e in events:
@@ -123,6 +128,7 @@ while running:
                     sheriff.vy = -15
             #fire bullets
             if e.key == pygame.K_l:
+                gunshot.play()
                 #which way is he facing
                 if sheriff.image ==sheriff.crouch_right_image or sheriff.image == sheriff.right_image:
                     direction = 10
@@ -164,6 +170,7 @@ while running:
                     
             #fire bullets
             if e.key == pygame.K_f:
+                gunshot.play()
                 #which way is he facing
                 if outlaw.image == outlaw.crouch_right_image or outlaw.image == outlaw.right_image:
                     direction = 10
@@ -219,7 +226,7 @@ while running:
 
     pygame.display.flip()
     if sheriff.hp ==0 or outlaw.hp ==0:
-        time.sleep(1)
+        time.sleep(1.5)
         running = False
     
     clock.tick(60)
